@@ -1,0 +1,108 @@
+<!-- ── STATS BAR ── -->
+<section class="stats-bar">
+  <div class="stat">
+    <span class="stat-value">{{ service.residus().length }}</span>
+    <span class="stat-label">Total</span>
+  </div>
+  <div class="stat stat--alert">
+    <span class="stat-value">{{ service.residusPendents().length }}</span>
+    <span class="stat-label">Pendents</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ service.totalKg() | number:'1.0-1' }}<small>kg</small></span>
+    <span class="stat-label">Pes total</span>
+  </div>
+  <div class="stat stat--danger">
+    <span class="stat-value">{{ service.countPerillosos() }}</span>
+    <span class="stat-label">Perillosos</span>
+  </div>
+</section>
+
+<!-- ── TOOLBAR ── -->
+<div class="toolbar">
+  <div class="filter-group">
+    <button class="btn-filter" [class.active]="!nomesPendents()"
+            (click)="nomesPendents.set(false)">
+      Tots <span class="pill">{{ service.residus().length }}</span>
+    </button>
+    <button class="btn-filter" [class.active]="nomesPendents()"
+            (click)="nomesPendents.set(true)">
+      Pendents <span class="pill pill--alert">{{ service.residusPendents().length }}</span>
+    </button>
+  </div>
+
+  <button class="btn-new" (click)="mostrarFormulari.set(true)">
+    <span>+ Nou registre</span>
+  </button>
+</div>
+
+<!-- ── LLISTA ── -->
+<div class="cards-grid">
+  @for (residu of llista; track residu.id) {
+    <article class="card" [class.card--processat]="residu.estat === 'Processat'">
+
+      <!-- Confirm eliminar overlay -->
+      @if (eliminantId() === residu.id) {
+        <div class="confirm-overlay">
+          <p>Eliminar <strong>{{ residu.nom }}</strong>?</p>
+          <div class="confirm-actions">
+            <button class="btn-confirm-cancel" (click)="cancelEliminar()">No</button>
+            <button class="btn-confirm-ok" (click)="eliminar(residu.id)">Sí, elimina</button>
+          </div>
+        </div>
+      }
+
+      <div class="card-top">
+        <span class="badge" [ngClass]="tipusBadgeClass(residu.tipus)">
+          {{ tipusIcon(residu.tipus) }} {{ residu.tipus }}
+        </span>
+        <span class="card-id">{{ residu.id }}</span>
+      </div>
+
+      <h3 class="card-nom">{{ residu.nom }}</h3>
+
+      <div class="card-meta">
+        <span class="meta-item">
+          <span class="meta-icon">⚖</span>
+          {{ residu.pes | number:'1.1-1' }} kg
+        </span>
+        <span class="meta-item">
+          <span class="meta-icon">📅</span>
+          {{ residu.data }}
+        </span>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-estat"
+                [class.btn-estat--processat]="residu.estat === 'Processat'"
+                (click)="toggleEstat(residu)"
+                [title]="residu.estat === 'Pendent' ? 'Marcar com Processat' : 'Tornar a Pendent'">
+          @if (residu.estat === 'Pendent') {
+            <span class="dot dot--pendent"></span> Pendent
+          } @else {
+            <span class="dot dot--processat"></span> Processat
+          }
+        </button>
+
+        <button class="btn-delete" (click)="confirmarEliminar(residu.id)"
+                title="Eliminar residu" aria-label="Eliminar">
+          ✕
+        </button>
+      </div>
+
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <span class="empty-icon">♻</span>
+      <p>Cap residu {{ nomesPendents() ? 'pendent' : 'registrat' }}.</p>
+      @if (!nomesPendents()) {
+        <button class="btn-new" (click)="mostrarFormulari.set(true)">Afegir el primer</button>
+      }
+    </div>
+  }
+</div>
+
+<!-- ── MODAL FORMULARI ── -->
+@if (mostrarFormulari()) {
+  <app-residu-form (tancar)="mostrarFormulari.set(false)" />
+}
